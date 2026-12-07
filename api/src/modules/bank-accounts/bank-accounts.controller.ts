@@ -45,12 +45,12 @@ export class BankAccountsController {
     );
   }
 
-  @Delete(':bankAcconuntId')
+  @Delete(':bankAccountId')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
     @ActiveUserId() userId: string,
-    @Param('bankAcconuntId', ParseUUIDPipe) bankAcconuntId: string,
+    @Param('bankAccountId', ParseUUIDPipe) bankAccountId: string,
   ) {
-    return this.bankAccountsService.remove(userId, bankAcconuntId);
+    return this.bankAccountsService.remove(userId, bankAccountId);
   }
 }
