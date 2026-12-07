@@ -27,7 +27,7 @@ Para rodar o **Fincheck** em sua máquina é bem simples.
 
 Você precisa ter instalado:
 
-- Node.js v18
+- Node.js v22
 - Docker v4.17.1 e utilizar a imagem Postgres (https://hub.docker.com/_/postgres)
 - NPM, Yarn ou yarn para a instalação dos pacotes (projeto desenvolvido com yarn)
 
