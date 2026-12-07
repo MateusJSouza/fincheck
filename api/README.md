@@ -1,79 +1,65 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Fincheck API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Back-end do Fincheck: controle de finanças com NestJS 10, Prisma 4 e PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Requirements
 
-## Description
+- Node.js 22 (see `engines.node` in `package.json` and the `.nvmrc` at the repo root)
+- PostgreSQL running locally
+- Yarn
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Environment variables
 
-## Installation
+Copy `api/.env.example` to `api/.env` and fill in the values. All of them are required and validated at boot in `src/shared/config/env.ts`:
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection URL (used by Prisma) |
+| `JWT_SECRET` | Secret used to sign JWTs (must not be `unsecure_jwt_secret`) |
+| `FRONT_END_DEV_URL` | Dev front-end URL allowed by CORS (e.g. `http://localhost:5173`) |
+| `FRONT_END_PROD_URL` | Production front-end URL allowed by CORS (must not be `unsecure_prod_url`) |
+
+## Database
 
 ```bash
-$ yarn install
+# development
+npx prisma migrate dev
+
+# production
+npx prisma migrate deploy
 ```
 
 ## Running the app
 
 ```bash
-# development
-$ yarn run start
+# install dependencies
+yarn
 
-# watch mode
-$ yarn run start:dev
+# development (watch mode)
+yarn start:dev
 
-# production mode
-$ yarn run start:prod
+# production
+yarn build:render && yarn start:prod
 ```
+
+The API listens on `PORT` (default `3333`). `build:render` runs `nest build && prisma migrate deploy`; it is the build step used by the Render start command (`yarn build:render && yarn start:prod`).
+
+## Notes on the current code
+
+- On signup, every user is seeded with 13 default categories (see `src/modules/auth/default-categories.ts`).
+- Ownership checks for bank accounts, categories and transactions share one helper (`src/shared/ownership/validate-ownership.ts`).
+- `src/main.ts` wires Prisma shutdown hooks, a global `ValidationPipe` with `whitelist: true, transform: true`, and exits with code 1 if bootstrap fails.
+- There are no create/update category endpoints — only `GET /categories` — so the category DTOs were removed.
 
 ## Test
 
 ```bash
 # unit tests
-$ yarn run test
+yarn test
 
 # e2e tests
-$ yarn run test:e2e
+yarn test:e2e
 
 # test coverage
-$ yarn run test:cov
+yarn test:cov
 ```
-
-## Environment Variables
-
-To run this project, you will need to add the following environment variables to your .env
-
-See the .env.example file
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
