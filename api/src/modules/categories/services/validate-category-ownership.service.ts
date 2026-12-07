@@ -1,17 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { CategoriesRepository } from 'src/shared/database/repositories/categories.repositories';
+import { validateOwnership } from 'src/shared/ownership/validate-ownership';
 
 @Injectable()
 export class ValidateCategoryOwnershipService {
   constructor(private readonly categoriesRepo: CategoriesRepository) {}
 
   async validate(userId: string, categoryId: string) {
-    const isOwner = await this.categoriesRepo.findFirst({
-      where: { id: categoryId, userId },
-    });
-
-    if (!isOwner) {
-      throw new NotFoundException('Category not found.');
-    }
+    await validateOwnership(
+      this.categoriesRepo,
+      userId,
+      categoryId,
+      'Category not found.',
+    );
   }
 }
