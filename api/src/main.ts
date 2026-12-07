@@ -4,9 +4,13 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { env } from './shared/config/env';
+import { PrismaService } from './shared/database/prisma.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const prismaService = app.get(PrismaService);
+  await prismaService.enableShutdownHooks(app);
 
   app.enableCors({
     origin: [env.feDevURL, env.feProdURL],
@@ -21,4 +25,7 @@ async function bootstrap() {
     console.log(`🚀 HTTP Server running at -> ${port}`);
   });
 }
-bootstrap();
+bootstrap().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
